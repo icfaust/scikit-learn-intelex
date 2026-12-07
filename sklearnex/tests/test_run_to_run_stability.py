@@ -32,7 +32,7 @@ from sklearn.datasets import (
 )
 
 import daal4py as d4p
-from daal4py.sklearn._utils import daal_check_version
+from daal4py.sklearn._utils import daal_check_version, sklearn_check_version
 from onedal.tests.utils._dataframes_support import (
     _as_numpy,
     get_dataframes_and_queues,
@@ -181,10 +181,18 @@ def _skip_neighbors(estimator, method):
 def test_standard_estimator_stability(estimator, method, dataframe, queue):
     if estimator in ["LogisticRegression", "TSNE"]:
         pytest.skip(f"stability not guaranteed for {estimator}")
-    if estimator in ["KMeans", "PCA"] and "score" in method and queue == None:
-        pytest.skip(f"variation observed in {estimator}.score")
-    if estimator in ["IncrementalEmpiricalCovariance"] and method == "mahalanobis":
+    if (
+        estimator in ["EmpiricalCovariance", "IncrementalEmpiricalCovariance"]
+        and method == "mahalanobis"
+    ):
         pytest.skip("allowed fallback to sklearn occurs")
+    if (
+        (dataframe == "array_api")
+        and (estimator in ["IncrementalPCA", "PCA"])
+        and (method == "inverse_transform")
+        and not sklearn_check_version("1.8")
+    ):
+        pytest.skip("Array API support introduced in later sklearn versions.")
     if estimator == "DummyRegressor":
         pytest.skip("default parameters fall back to sklearn")
     if "LocalOutlierFactor" in estimator and method in [
@@ -234,8 +242,6 @@ def test_standard_estimator_stability(estimator, method, dataframe, queue):
 def test_special_estimator_stability(estimator, method, dataframe, queue):
     if queue is None and estimator in ["LogisticRegression(solver='newton-cg')"]:
         pytest.skip(f"stability not guaranteed for {estimator}")
-    if "KMeans" in estimator and method == "score" and queue == None:
-        pytest.skip(f"variation observed in KMeans.score")
     if estimator == "BasicStatistics()" and queue == None:
         pytest.skip(f"BasicStatistics not deterministic")
     if "NearestNeighbors" in estimator and "radius" in method:
@@ -275,8 +281,6 @@ def test_special_estimator_stability(estimator, method, dataframe, queue):
 @pytest.mark.parametrize("dataframe, queue", get_dataframes_and_queues("numpy,array_api"))
 @pytest.mark.parametrize("estimator, method", gen_models_info(SPARSE_INSTANCES))
 def test_sparse_estimator_stability(estimator, method, dataframe, queue):
-    if "KMeans" in estimator and method in "score" and queue == None:
-        pytest.skip(f"variation observed in KMeans.{method}")
     if "NearestNeighbors" in estimator and "radius" in method:
         pytest.skip(f"RadiusNeighbors estimator not implemented in sklearnex")
     _skip_neighbors(estimator, method)
@@ -300,8 +304,6 @@ def test_sparse_estimator_stability(estimator, method, dataframe, queue):
 @pytest.mark.parametrize("dataframe, queue", get_dataframes_and_queues("numpy,array_api"))
 @pytest.mark.parametrize("estimator, method", gen_models_info(STABILITY_INSTANCES))
 def test_other_estimator_stability(estimator, method, dataframe, queue):
-    if "KMeans" in estimator and method == "score" and queue == None:
-        pytest.skip(f"variation observed in KMeans.score")
     if "NearestNeighbors" in estimator and "radius" in method:
         pytest.skip(f"RadiusNeighbors estimator not implemented in sklearnex")
     _skip_neighbors(estimator, method)

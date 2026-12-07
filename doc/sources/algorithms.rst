@@ -72,6 +72,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.ensemble.ExtraTreesClassifier`
@@ -83,6 +84,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.neighbors.KNeighborsClassifier`
@@ -151,6 +153,7 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.ensemble.ExtraTreesRegressor`
@@ -162,6 +165,7 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.neighbors.KNeighborsRegressor`
@@ -182,7 +186,7 @@ Regression
        - ``sample_weight`` != `None`
        - ``positive`` = `True` (this is supported through the class :obj:`sklearn.linear_model.ElasticNet`)
      - Only dense data is supported.
-     - 
+     - With ``fit_intercept=False`` and a single-target regression, the ``intercept_`` attribute will be a NumPy or array API scalar rather than a Python ``float``.
    * - :obj:`sklearn.linear_model.Ridge`
      - All parameters are supported except:
 
@@ -191,7 +195,7 @@ Regression
        - ``positive`` = `True` (this is supported through the class :obj:`sklearn.linear_model.ElasticNet`)
        - ``alpha`` must be a scalar
      - Only dense data is supported.
-     - The Cholesky solver might fall back to spectral decomposition when regularization is too low instead of erroring out, but the ``solver_`` attribute will still be reported as ``'cholesky'``.
+     - The Cholesky solver might fall back to spectral decomposition when regularization is too low instead of erroring out, but the ``solver_`` attribute will still be reported as ``'cholesky'``. With ``fit_intercept=False`` and a single-target regression, the ``intercept_`` attribute will be a NumPy or array API scalar rather than a Python ``float``.
    * - :obj:`sklearn.linear_model.ElasticNet`
      - All parameters are supported except:
 
@@ -221,10 +225,9 @@ Clustering
 
        - ``algorithm`` != ``'lloyd'`` ('elkan' falls back to 'lloyd')
        - ``n_clusters`` = ``1``
-       - ``sample_weight`` must be None, constant, or equal weights
        - ``verbose`` = ``True`` will only print results from the last iteration, and will only print
          inertia numbers, not 'convergence achieved' messages.
-     - No limitations
+     - Sample weights are not supported.
    * - :obj:`sklearn.cluster.DBSCAN`
      - All parameters are supported except:
 
@@ -289,6 +292,10 @@ Anomaly Detection
 
 Nearest Neighbors
 *****************
+
+.. note::
+    Nearest neighbor classes for other tasks (e.g. :obj:`~sklearn.neighbors.KNeighborsClassifier`) are also supported,
+    but are listed under their corresponding task section instead.
 
 .. list-table::
    :widths: 10 30 20
@@ -403,6 +410,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.ensemble.ExtraTreesClassifier`
@@ -416,6 +424,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.neighbors.KNeighborsClassifier`
@@ -448,13 +457,14 @@ Regression
 **********
 
 .. list-table::
-   :widths: 10 30 20
+   :widths: 10 40 10 10
    :header-rows: 1
    :align: left
 
    * - Algorithm
      - Parameters
      - Data formats
+     - Other limitations
    * - :obj:`sklearn.ensemble.RandomForestRegressor`
      - All parameters are supported except:
 
@@ -466,8 +476,10 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
        - Nothing will be printed if ``verbose > 0``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
+     - 
    * - :obj:`sklearn.ensemble.ExtraTreesRegressor`
      - All parameters are supported except:
 
@@ -479,8 +491,10 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
        - Nothing will be printed if ``verbose > 0``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
+     - 
    * - :obj:`sklearn.neighbors.KNeighborsRegressor`
      - All parameters are supported except:
 
@@ -493,6 +507,14 @@ Regression
        array API inputs:
        :meth:`~sklearn.neighbors.KNeighborsRegressor.radius_neighbors`,
        :meth:`~sklearn.neighbors.KNeighborsRegressor.radius_neighbors_graph`.
+     - 
+   * - :obj:`sklearn.linear_model.LinearRegression`
+     - All parameters are supported except:
+
+       - ``sample_weight`` != `None`
+       - ``positive`` = `True`
+     - Only dense data is supported.
+     - With ``fit_intercept=False`` and a single-target regression, the ``intercept_`` attribute will be a NumPy or array API scalar rather than a Python ``float``.
    * - :obj:`sklearn.linear_model.Ridge`
      - All parameters are supported except:
 
@@ -501,13 +523,7 @@ Regression
        - ``positive`` = `True`
        - ``alpha`` must be a scalar
      - Only dense data is supported.
-
-   * - :obj:`sklearn.linear_model.LinearRegression`
-     - All parameters are supported except:
-
-       - ``sample_weight`` != `None`
-       - ``positive`` = `True`
-     - Only dense data is supported.
+     - With ``fit_intercept=False`` and a single-target regression, the ``intercept_`` attribute will be a NumPy or array API scalar rather than a Python ``float``.
 
 Clustering
 **********
@@ -525,11 +541,10 @@ Clustering
 
        - ``algorithm`` != ``'lloyd'`` ('elkan' falls back to 'lloyd')
        - ``n_clusters`` = ``1``
-       - ``sample_weight`` must be None, constant, or equal weights
        - ``init`` = ``'k-means++'`` falls back to CPU
        - ``verbose`` = ``True`` will only print results from the last iteration, and will only print
          inertia numbers, not 'convergence achieved' messages.
-     - No limitations
+     - Sample weights are not supported.
    * - :obj:`sklearn.cluster.DBSCAN`
      - All parameters are supported except:
 
@@ -583,6 +598,10 @@ Anomaly Detection
 Nearest Neighbors
 *****************
 
+.. note::
+    Nearest neighbor classes for other tasks (e.g. :obj:`~sklearn.neighbors.KNeighborsClassifier`) are also supported,
+    but are listed under their corresponding task section instead.
+
 .. list-table::
    :widths: 10 30 20
    :header-rows: 1
@@ -602,12 +621,6 @@ Nearest Neighbors
        array API inputs:
        :meth:`~sklearn.neighbors.NearestNeighbors.radius_neighbors`,
        :meth:`~sklearn.neighbors.NearestNeighbors.radius_neighbors_graph`.
-   * - :obj:`sklearn.neighbors.LocalOutlierFactor`
-     - All parameters are supported except:
-
-       - ``algorithm`` != ``'brute'``
-       - ``metric`` not in [``'euclidean'``, ``'manhattan'``, ``'minkowski'``, ``'chebyshev'``, ``'cosine'``]
-     - Only dense data is supported.
 
 Other Tasks
 ***********
@@ -643,6 +656,11 @@ SPMD Support
 Classification
 **************
 
+.. important::
+
+    When using SPMD classifiers, each rank must have instances of every class in the supplied
+    data, as they will encode the 'y' variable independently with no coordination.
+
 .. list-table::
    :widths: 10 40 10 10
    :header-rows: 1
@@ -663,6 +681,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.ensemble.ExtraTreesClassifier`
@@ -676,6 +695,7 @@ Classification
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
      - Number of classes must be at least 2. Nothing will be printed if ``verbose > 0``.
    * - :obj:`sklearn.neighbors.KNeighborsClassifier`
@@ -704,13 +724,14 @@ Regression
 **********
 
 .. list-table::
-   :widths: 10 30 20
+   :widths: 10 40 10 10
    :header-rows: 1
    :align: left
 
    * - Algorithm
      - Parameters & Methods
      - Data formats
+     - Other limitations
    * - :obj:`sklearn.ensemble.RandomForestRegressor`
      - All parameters are supported except:
 
@@ -722,8 +743,10 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
        - Nothing will be printed if ``verbose > 0``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
+     - 
    * - :obj:`sklearn.ensemble.ExtraTreesRegressor`
      - All parameters are supported except:
 
@@ -735,8 +758,10 @@ Regression
        - ``n_estimators`` > ``6024``
        - ``bootstrap`` = ``True`` and/or ``max_samples`` != ``None`` are not supported when there are sample weights
        - Non-integer ``max_samples`` larger than 1 or integer ``max_samples`` greater than number of rows, with ``bootstrap=True``
+       - ``categorical_features`` != ``None``
        - Nothing will be printed if ``verbose > 0``
      - Multi-output and sparse data are not supported. Missing values and infinite values are not supported.
+     - 
    * - :obj:`sklearn.neighbors.KNeighborsRegressor`
      - All parameters are supported except:
 
@@ -744,12 +769,14 @@ Regression
        - ``weights`` = `'callable'`
        - ``metric`` != `'euclidean'` or `'minkowski'` with ``p`` != `2`
      - Only dense data is supported
+     - 
    * - :obj:`sklearn.linear_model.LinearRegression`
      - All parameters are supported except:
 
        - ``sample_weight`` != `None`
        - ``positive`` = `True`
      - Only dense data is supported.
+     - With ``fit_intercept=False`` and a single-target regression, the ``intercept_`` attribute will be a NumPy or array API scalar rather than a Python ``float``.
 
 Clustering
 **********
@@ -767,11 +794,10 @@ Clustering
 
        - ``algorithm`` != ``'lloyd'`` ('elkan' falls back to 'lloyd')
        - ``n_clusters`` = ``1``
-       - ``sample_weight`` must be None, constant, or equal weights
        - ``init`` = `'k-means++'` falls back to CPU
        - ``verbose`` = ``True`` will only print results from the last iteration, and will only print
          inertia numbers, not 'convergence achieved' messages.
-     - No limitations
+     - Sample weights are not supported.
    * - :obj:`sklearn.cluster.DBSCAN`
      - All parameters are supported except:
 
@@ -807,20 +833,29 @@ Dimensionality Reduction
 Nearest Neighbors
 *****************
 
+.. note::
+    Nearest neighbor classes for other tasks (e.g. :obj:`~sklearn.neighbors.KNeighborsClassifier`) are also supported,
+    but are listed under their corresponding task section instead.
+
 .. list-table::
-   :widths: 10 30 20
+   :widths: 10 30 20 20
    :header-rows: 1
    :align: left
 
    * - Algorithm
      - Parameters
      - Data formats
+     - Other limitations
    * - :obj:`sklearn.neighbors.NearestNeighbors`
      - All parameters are supported except:
 
        - ``algorithm`` != `'brute'`
        - ``metric`` not in [`'euclidean'`, `'manhattan'`, `'minkowski'`, `'chebyshev'`, `'cosine'`]
      - Only dense data is supported
+     - The following methods are not supported:
+       
+       - :meth:`~sklearn.neighbors.NearestNeighbors.radius_neighbors`,
+       - :meth:`~sklearn.neighbors.NearestNeighbors.radius_neighbors_graph`.
 
 Other Tasks
 ***********

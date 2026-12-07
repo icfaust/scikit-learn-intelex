@@ -260,6 +260,12 @@ def get_patch_map_core(preview: bool = False) -> PatchMap:
             IncrementalLinearRegression_sklearnex,
             None,
         ),
+        "sklearn.linear_model.IncrementalRidge": (
+            linear_model_module,
+            "IncrementalRidge",
+            IncrementalRidge_sklearnex,
+            None,
+        ),
         "sklearn.manifold.TSNE": (manifold_module, "TSNE", TSNE_sklearnex, TSNE_sklearn),
         "sklearn.metrics.pairwise_distances": (
             metrics_module,
@@ -333,18 +339,6 @@ def get_patch_map_core(preview: bool = False) -> PatchMap:
             IncrementalEmpiricalCovariance_sklearnex,
             None,
         ),
-        "sklearn.dummy.DummyRegressor": (
-            dummy_module,
-            "DummyRegressor",
-            DummyRegressor_sklearnex,
-            DummyRegressor_sklearn,
-        ),
-        "sklearn.ensemble._gb_losses.DummyRegressor": (
-            _gb_module,
-            "DummyRegressor",
-            DummyRegressor_sklearnex,
-            DummyRegressor_sklearn_gb,
-        ),
         # These should be patched even if it applying to a single algorithm
         "sklearn.set_config": (
             base_module,
@@ -382,12 +376,22 @@ def get_patch_map_core(preview: bool = False) -> PatchMap:
         ),
     }
 
-    mapping["sklearn.linear_model.IncrementalRidge"] = (
-        linear_model_module,
-        "IncrementalRidge",
-        IncrementalRidge_sklearnex,
-        None,
-    )
+    # This class is used as an example only. Its performance is not competitive
+    # against scikit-learn due to additional steps performed on the 'X' data,
+    # so it doesn't get patched by default.
+    if os.getenv("SKLEARNEX_ENABLE_DUMMY", False):
+        mapping["sklearn.dummy.DummyRegressor"] = (
+            dummy_module,
+            "DummyRegressor",
+            DummyRegressor_sklearnex,
+            DummyRegressor_sklearn,
+        )
+        mapping["sklearn.ensemble._gb_losses.DummyRegressor"] = (
+            _gb_module,
+            "DummyRegressor",
+            DummyRegressor_sklearnex,
+            DummyRegressor_sklearn_gb,
+        )
 
     return mapping
 
@@ -487,7 +491,8 @@ def patch_sklearn(
     preview : bool
         Whether to include the :doc:`preview estimators <preview>` in the patching.
 
-        Note that this will forcibly set the environment variable ``SKLEARNEX_PREVIEW``.
+        Note that this will set the environment variable ``SKLEARNEX_PREVIEW`` if it
+        is not already set.
 
         If environment variable ``SKLEARNEX_PREVIEW`` is set at the moment this function
         is called, preview estimators will be patched regardless.
@@ -514,7 +519,7 @@ def patch_sklearn(
     >>> from sklearn.linear_model import LinearRegression # now calls sklearnex
     >>> is_patched_instance(LinearRegression())
     True"""
-    if preview:
+    if preview and not _is_preview_enabled():
         os.environ["SKLEARNEX_PREVIEW"] = "enabled_via_patch_sklearn"
 
     if global_patch:
@@ -556,7 +561,8 @@ def unpatch_sklearn(
 
     .. Note
         If preview mode was enabled through ``patch_sklearn(preview=True)``, it will
-        modify the environment variable ``SKLEARNEX_PREVIEW``, by deleting it.
+        delete the environment variable ``SKLEARNEX_PREVIEW``. A value set by the user
+        before calling ``patch_sklearn`` is left untouched.
 
     Parameters
     ----------
